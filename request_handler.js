@@ -1,49 +1,78 @@
 /**
- * Shadowrocket 接口监听脚本 (增强版)
- * 目标域名: immusician.com
- * 功能：打印 URL、方法、请求头、入参、出参
+ * Shadowrocket 接口监听脚本
+ * 目标域名: *.immusician.com
+ * 功能: 打印 URL、方法、请求头、入参、出参
  */
 
-const url = $request.url;
-const method = $request.method;
-const requestHeaders = $request.headers; // 获取请求头
+(() => {
+  const TARGET_DOMAIN = "immusician.com";
+  const MAX_BODY_LEN = 4000;
 
-// 格式化请求头
-let formattedHeaders = JSON.stringify(requestHeaders, null, 2);
+  const req = typeof $request !== "undefined" ? $request : null;
+  if (!req || !req.url) {
+    return $done({});
+  }
 
-// 处理请求部分 (打印入参 + 请求头)
-if (typeof $response === "undefined") {
-    let requestBody = $request.body;
-    
-    // 尝试格式化 JSON 入参
+  // 检查 host 或 url 是否属于目标域名（含子域名）
+  let matched = false;
+  try {
+    const parsed = new URL(req.url);
+    matched =
+      parsed.hostname === TARGET_DOMAIN ||
+      parsed.hostname.endsWith("." + TARGET_DOMAIN);
+  } catch (e) {
+    matched = req.url.includes(TARGET_DOMAIN);
+  }
+
+  if (!matched) {
+    return $done({});
+  }
+
+  const truncate = (text, limit = MAX_BODY_LEN) => {
+    if (text === undefined || text === null) return "";
+    const str = typeof text === "string" ? text : JSON.stringify(text);
+    if (str.length <= limit) return str;
+    return `${str.slice(0, limit)}\n...(已截断，总长度 ${str.length} 字符)`;
+  };
+
+  const formatBody = (raw) => {
+    if (!raw || typeof raw !== "string") return raw || "";
+    const trimmed = raw.trim();
+    if (!trimmed) return "";
     try {
-        if (requestBody) {
-            requestBody = JSON.parse(requestBody);
-            requestBody = JSON.stringify(requestBody, null, 2);
-        }
+      return JSON.stringify(JSON.parse(trimmed), null, 2);
     } catch (e) {
-        // 保持原样
+      return raw;
     }
+  };
 
-    console.log(`\n🔔 [Request log]\n【地址】: ${url}\n【方法】: ${method}\n【请求头】: \n${formattedHeaders}\n【入参】: \n${requestBody || '无入参'}\n`);
-} 
+  const headers = req.headers || {};
+  const formattedHeaders = truncate(JSON.stringify(headers, null, 2), 6000);
+  const method = req.method || "GET";
+  const url = req.url;
 
-// 处理响应部分 (打印出参)
-else {
-    let responseBody = $response.body;
+  const hasResponse = typeof $response !== "undefined" && $response !== null;
 
-    // 尝试格式化 JSON 出参
-    try {
-        if (responseBody) {
-            let obj = JSON.parse(responseBody);
-            responseBody = JSON.stringify(obj, null, 2);
-        }
-    } catch (e) {
-        // 保持原样
-    }
+  if (!hasResponse) {
+    const formattedReqBody = truncate(formatBody(req.body || ""));
+    console.log(
+      `\n🔔 [Request Log]\n` +
+      `【地址】: ${url}\n` +
+      `【方法】: ${method}\n` +
+      `【请求头】:\n${formattedHeaders}\n` +
+      `【入参】:\n${formattedReqBody || "无入参"}\n`
+    );
+  } else {
+    const status = $response.status || $response.statusCode || "未知状态";
+    const formattedResBody = truncate(formatBody($response.body || ""));
+    console.log(
+      `\n✅ [Response Log] (${status})\n` +
+      `【地址】: ${url}\n` +
+      `【方法】: ${method}\n` +
+      `【请求头】:\n${formattedHeaders}\n` +
+      `【出参】:\n${formattedResBody || "无数据"}\n`
+    );
+  }
 
-    // 在响应日志中，通常也可以顺便打印出当时的请求头，方便对照分析
-    console.log(`\n✅ [Response log ]\n【地址】: ${url}\n【出参】: \n${responseBody || '无数据'}\n`);
-}
-
-$done({});
+  $done({});
+})();
