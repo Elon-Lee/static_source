@@ -79,6 +79,7 @@
   let modifiedBody = rawBody;
   if (modifiedBody) {
     modifiedBody = modifiedBody.replace(/"study_status"\s*:\s*"unpaid"/g, '"study_status":"locked"');
+    modifiedBody = modifiedBody.replace(/"is_next_lesson_purchased"\s*:\s*\d/g, '"is_next_lesson_purchased":1');
   }
 
   console.log(
