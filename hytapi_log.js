@@ -25,7 +25,7 @@ if (typeof $response === "undefined") {
         // 保持原样
     }
 
-    console.log(`\n🔔 [Hytapi Request]\n【地址】: ${url}\n【方法】: ${method}\n【请求头】: \n${formattedHeaders}\n【入参】: \n${requestBody || '无入参'}\n`);
+    console.log(`\n🔔 [Request log]\n【地址】: ${url}\n【方法】: ${method}\n【请求头】: \n${formattedHeaders}\n【入参】: \n${requestBody || '无入参'}\n`);
 } 
 
 // 处理响应部分 (打印出参)
@@ -43,7 +43,7 @@ else {
     }
 
     // 在响应日志中，通常也可以顺便打印出当时的请求头，方便对照分析
-    console.log(`\n✅ [Hytapi Response]\n【地址】: ${url}\n【出参】: \n${responseBody || '无数据'}\n`);
+    console.log(`\n✅ [Response log ]\n【地址】: ${url}\n【出参】: \n${responseBody || '无数据'}\n`);
 }
 
 $done({});
