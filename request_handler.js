@@ -1,6 +1,6 @@
 /**
  * Shadowrocket 接口监听脚本 (增强版)
- * 目标域名: hytapi.cd120.com
+ * 目标域名: immusician.com
  * 功能：打印 URL、方法、请求头、入参、出参
  */
 
