@@ -62,6 +62,7 @@
       `【请求头】:\n${formattedHeaders}\n` +
       `【入参】:\n${formattedReqBody || "无入参"}\n`
     );
+    $done({});
   } else {
     const status = $response.status || $response.statusCode || "未知状态";
     const formattedResBody = truncate(formatBody($response.body || ""));
@@ -72,7 +73,18 @@
       `【请求头】:\n${formattedHeaders}\n` +
       `【出参】:\n${formattedResBody || "无数据"}\n`
     );
+      // 处理 API 响应的 body
+    var body = $response.body;
+    var body_orginal = body
+    // 替换相关字段
+    body = body.replace(/\"study_status":"unpaid"/g, '"study_status":"locked"') // 设置用户名
+               .replace(/\"videoTime\":\d+/g, '"videoTime":3000') // 设置视频时间为 3000 秒
+
+    // 返回修改后的 body
+    var response = {
+        body: body
+    };
+    $done(response);
   }
 
-  $done({});
 })();
