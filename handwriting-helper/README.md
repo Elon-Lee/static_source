@@ -5,8 +5,7 @@
 开发者：ray · 联系邮箱：liyuntaogege@gmail.com。
 
 ## 使用方式
-• [链接文字]([https://example.com](https://chromewebstore.google.com/detail/%E6%89%8B%E5%86%99%E6%9F%A5%E5%AD%97%E5%8A%A9%E6%89%8B/bmomalpogfgcinfajiphcebepajmlkpb?authuser=0&hl=en
-) "下载手写查字助手插件")
+ 下载手写查字助手插件：https://chromewebstore.google.com/detail/%E6%89%8B%E5%86%99%E6%9F%A5%E5%AD%97%E5%8A%A9%E6%89%8B/bmomalpogfgcinfajiphcebepajmlkpb?authuser=0&hl=en
 
 
 点击打开chrome扩展地址，点击添加到chrome开始使用
